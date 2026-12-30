@@ -1,0 +1,71 @@
+#fleetFilters { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:16px }
+#fleetFilters button {
+  display:flex; align-items:center; justify-content:center; gap:6px; padding:5px 10px;
+  border:1px solid var(--line); border-radius:8px; color:var(--muted); background:white; font-size:13px
+}
+#fleetFilters button b { font-weight:650 }
+#fleetFilters [data-filter="offline"] { margin-left:auto; color:var(--blue) }
+#fleetFilters button[aria-pressed=true] { background:var(--blue); color:white; border-color:var(--blue) }
+#fleetFilters button[aria-pressed=false]:hover { color:var(--blue); border-color:#aac4ff }
+.fleet-status { font-weight:650 }
+[data-availability="ready"] .fleet-status { color:#08764f; background:#e8f8f2 }
+[data-availability="busy"] .fleet-status,[data-availability="checking"] .fleet-status { color:var(--blue); background:var(--soft) }
+[data-availability="occupied"] .fleet-status { color:var(--red); background:#fff1f3 }
+[data-availability="attention"] .fleet-status { color:#905219; background:#fff5e9 }
+.fleet-reason { margin:-6px 20px 13px; overflow-wrap:anywhere }
+.printer-card .connection-error { margin-bottom:12px }
+.printer-card { display:flex; flex-direction:column }
+.printer-card .telemetry { margin-bottom:auto }
+.printer-card[data-availability="offline"] .card-footer { margin-top:auto }
+.bed-row,.bed-row>div,.bed-row>span,.bed-summary>div,.bed-actions,.bed-empty {
+  display:flex; align-items:center; gap:8px;
+}
+.bed-row,.bed-summary>div,.bed-actions { justify-content:space-between }
+.bed-row { border-top:1px solid var(--line); padding:10px 20px; flex-wrap:wrap }
+.bed-row>span { font-size:13px; color:var(--muted); font-weight:500 }
+.bed-row svg,.bed-row button { color:var(--blue) }
+.bed-row button { font-size:13px; padding-inline:12px }
+.bed-row>div { margin-left:auto; flex-wrap:wrap; gap:6px }
+.bed-row time { display:block; font-size:12px; font-weight:400; color:var(--muted) }
+#bedDialog { width:min(790px,calc(100% - 24px)) }
+#bedDialog .modal-header { padding-bottom:15px; border-bottom:1px solid var(--line) }
+#bedDialog .modal-header p { margin-top:3px; overflow-wrap:anywhere }
+#bedDialog .icon-button { flex:none }
+.bed-body { padding:18px 22px }
+.bed-view { display:grid; place-items:center; aspect-ratio:16/9; max-height:53dvh; width:100%;
+  border-radius:11px; background:var(--bg); overflow:hidden; border:1px solid var(--line) }
+.bed-view img { display:block; width:100%; height:100%; max-height:53dvh; object-fit:contain }
+.bed-empty { flex-direction:column; font-size:13px; color:var(--muted) }
+.bed-empty svg { width:28px; height:28px; color:var(--blue) }
+.bed-summary { padding:15px 0 }
+.bed-summary>div { flex-wrap:wrap; gap:5px }
+.bed-summary strong { font-size:16px }
+.bed-summary time { font-size:12px; color:var(--muted) }
+.bed-summary p { margin-top:5px; overflow-wrap:anywhere }
+.bed-actions { padding-top:14px; border-top:1px solid var(--line); flex-wrap:wrap }
+.bed-actions button { color:var(--blue) }
+.bed-options { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px }
+.manual-action:empty { display:none }
+.mini-button.manual-bed { color:var(--blue); border-color:#b9ceff; background:white }
+#manualBedDialog .modal-content { overflow-wrap:anywhere }
+#manualBedDialog p { line-height:1.65; margin:12px 0 }
+#manualBedDialog .modal-actions { flex-wrap:wrap }
+#manualBedDialog .button { min-height:44px }
+.bed-row[data-bed-status="manual"]>span { color:var(--blue) }
+.bed-row[data-bed-status="present"]>span,#bedDialog[data-bed-status="present"] strong { color:var(--red) }
+.bed-row[data-bed-status="uncertain"]>span,#bedDialog[data-bed-status="uncertain"] strong { color:#995114 }
+.bed-row[data-bed-status="clear"]>span,#bedDialog[data-bed-status="clear"] strong { color:#08764f }
+@media(max-width:550px) {
+  .fleet-reason { margin-inline:15px }
+  #fleetFilters button { flex:1 0 auto; padding-inline:8px }
+  .bed-row { padding:8px 15px }
+  .bed-row button { padding-inline:8px }
+  .bed-body { padding:13px 15px }
+  .bed-summary>div { align-items:start; flex-direction:column }
+  .bed-actions button { width:100% }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #fleetFilters button,.bed-empty,.bed-view img,.bed-summary { animation:appear .17s ease-out }
+  #bedDialog .bed-actions button:disabled svg { animation:bed-spin .18s ease-out }
+}
+@keyframes bed-spin { from { transform:rotate(-90deg) } to { transform:rotate(0) } }

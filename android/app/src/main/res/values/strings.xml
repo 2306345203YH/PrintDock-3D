@@ -1,0 +1,5 @@
+<resources>
+    <string name="u1_label">快造 U1</string>
+    <string name="layer_count">共 %1$d 层</string>
+    <string name="awaiting_login">待导入  ·  %1$s\n登录后可选择机器和参数。</string>
+</resources>

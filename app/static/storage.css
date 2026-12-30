@@ -1,0 +1,34 @@
+dialog#storageDialog { width:min(630px,calc(100% - 24px)) }
+#storageDialog .eyebrow { overflow-wrap:anywhere }
+#storageDialog .icon-button { flex:none }
+.storage-bar,.storage-plates { display:flex; gap:9px; align-items:center; flex-wrap:wrap }
+.storage-bar .search-box,.storage-plates select { flex:1 }
+.storage-bar select { width:auto }
+.storage-list { overflow:auto; max-height:51dvh; padding:4px }
+.storage-list .file-item>svg,.storage-list .badge { margin-left:auto; color:var(--muted) }
+.storage-list div.file-item:hover { background:none }
+.storage-list .file-item strong { white-space:normal; overflow-wrap:anywhere }
+.storage-list .thumbnail { color:var(--blue); background:var(--soft); border:0 }
+.storage-detail>h3 { margin:8px 0 13px; overflow-wrap:anywhere }
+.kx-file { display:flex; align-items:center; gap:16px; overflow-wrap:anywhere }
+.kx-file img { width:min(45%,210px); border-radius:10px }
+.kx-file p { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+.storage-plates { color:var(--muted); font-size:13px }
+.storage-review .form-hint { margin-block:14px }
+.storage-review .consent { cursor:pointer; font-weight:400 }
+.storage-review .modal-actions { flex-wrap:wrap }
+.storage-review .storage-note { color:var(--red) }
+.storage-review .storage-note:empty { margin-top:14px }
+@media(max-width:520px) {
+  .storage-bar .search-box { flex-basis:100% }
+  .storage-bar select { flex:1 }
+  .storage-list .thumbnail { width:32px; height:32px }
+  #storageDialog .modal-content { padding-block:4px 16px }
+  .storage-detail>h3 { margin:2px 0 10px }
+  .storage-review .form-hint { margin-block:10px }
+  .storage-plates select { flex-basis:130px }
+  .storage-review .modal-actions .button { padding-inline:9px; flex:auto; justify-content:center }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .storage-browser,.storage-detail,.storage-review>*,.storage-note:not(:empty) { animation:appear .17s ease-out }
+}

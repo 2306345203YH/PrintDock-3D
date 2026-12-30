@@ -1,0 +1,10 @@
+* text=auto
+*.sh text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.service text eol=lf
+*.timer text eol=lf
+*.conf text eol=lf
+*.jar binary
+*.ico binary
+*.png binary

@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew PrintDock IP certificate
+After=network-online.target nginx.service
+StartLimitIntervalSec=2h
+StartLimitBurst=3
+[Service]
+Type=oneshot
+Restart=on-failure
+RestartSec=15min
+ExecStart=/opt/printdock/certbot/bin/certbot renew --quiet --config-dir /etc/letsencrypt-printdock --work-dir /opt/printdock/acme-work --logs-dir /opt/printdock/acme-logs --deploy-hook "/usr/sbin/nginx -t && /usr/bin/systemctl reload nginx"

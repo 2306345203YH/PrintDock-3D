@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>PrintDock · 打印机控制台</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/ui-overrides.css" />
+  <link rel="stylesheet" href="/static/bed.css" />
+  <link rel="stylesheet" href="/static/storage.css" />
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="brand" href="#devices" aria-label="PrintDock 首页"><span class="brand-mark"><svg aria-hidden="true"><use href="/static/lucide.svg#layers"/></svg></span>PrintDock</a>
+    <nav class="rail-group" aria-label="工作台">
+      <button class="nav-item active" data-view="devices"><svg aria-hidden="true"><use href="/static/lucide.svg#printer"/></svg>打印机 <span class="nav-count" id="navPrinterCount">0</span></button>
+      <button class="nav-item" data-view="library"><svg aria-hidden="true"><use href="/static/lucide.svg#box"/></svg>3MF 工作台</button>
+      <a class="nav-item android-only" id="openCatalog" href="/_app/models"><svg aria-hidden="true"><use href="/static/lucide.svg#search"/></svg>找模型</a>
+      <button class="nav-item" data-view="history"><svg aria-hidden="true"><use href="/static/lucide.svg#history"/></svg>任务历史</button>
+      <button class="nav-item local-only" data-view="accounts"><svg aria-hidden="true"><use href="/static/lucide.svg#users"/></svg>拓竹账号</button>
+    </nav>
+    <div class="rail-bottom"><svg aria-hidden="true"><use href="/static/lucide.svg#monitor"/></svg><div><strong id="workspaceLabel">本机工作区</strong><small>文件和凭据保存在本机</small></div></div>
+  </aside>
+
+  <main class="main" id="top">
+    <header class="topbar">
+      <div class="crumb"><span>打印管理</span><svg aria-hidden="true"><use href="/static/lucide.svg#chevron-right"/></svg><strong id="crumbCurrent">打印机</strong></div>
+      <div class="top-actions"><span class="local-pill"><span class="status-dot"></span>本机服务 <b id="serviceStatus">检查中</b></span>
+        <button class="icon-button" id="mobileAccess" aria-label="手机授权" title="手机授权" hidden><svg aria-hidden="true"><use href="/static/lucide.svg#shield-check"/></svg></button>
+        <button class="icon-button" id="refreshButton" aria-label="刷新状态" title="刷新状态"><svg aria-hidden="true"><use href="/static/lucide.svg#refresh-cw"/></svg></button>
+      </div>
+    </header>
+
+    <section class="page view active" id="devicesView">
+      <div class="page-heading">
+        <h1>打印机总览</h1>
+        <div class="heading-actions local-only">
+          <button class="button button-secondary" id="importLan" hidden><svg aria-hidden="true"><use href="/static/lucide.svg#folder-open"/></svg>导入配置</button>
+          <button class="button button-secondary" id="scanButton"><svg aria-hidden="true"><use href="/static/lucide.svg#radar"/></svg>扫描局域网</button>
+          <button class="button button-primary" id="addPrinterButton"><svg aria-hidden="true"><use href="/static/lucide.svg#plus"/></svg>添加打印机</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-block"><svg aria-hidden="true"><use href="/static/lucide.svg#printer"/></svg><span>已登记设备</span><strong id="statTotal">0</strong></div>
+        <div class="stat-block"><svg aria-hidden="true"><use href="/static/lucide.svg#wifi"/></svg><span>实时连接</span><strong id="statOnline">0</strong></div>
+        <div class="stat-block"><svg aria-hidden="true"><use href="/static/lucide.svg#activity"/></svg><span>任务中</span><strong id="statPrinting">0</strong></div>
+        <div class="stat-block local-only"><svg aria-hidden="true"><use href="/static/lucide.svg#users"/></svg><span>已连接账号</span><strong id="statAccounts">0</strong></div>
+      </div>
+
+      <div class="fleet-workspace">
+        <section class="fleet-primary">
+          <div class="section-header">
+            <h2>我的打印机 <span class="muted" id="listCount">0</span></h2>
+            <div class="filters">
+              <label class="search-box"><svg aria-hidden="true"><use href="/static/lucide.svg#search"/></svg><input id="searchInput" type="search" placeholder="搜索设备" aria-label="搜索打印机" /></label>
+              <select id="filterSelect" aria-label="筛选设备"><option value="all">全部来源</option><option value="account">账号设备</option><optgroup label="按拓竹账号" id="accountFilters" hidden></optgroup></select>
+            </div>
+          </div>
+          <div id="fleetFilters" role="group" aria-label="按设备状态筛选" hidden></div>
+          <div id="printerGrid" class="printer-grid"></div>
+          <div class="empty-state hidden" id="emptyState">
+            <div class="empty-graphic"><svg aria-hidden="true"><use href="/static/lucide.svg#printer"/></svg></div>
+            <h3>还没有打印机</h3><p>在本机添加局域网设备，或连接拓竹账号同步设备</p>
+            <button class="button button-primary local-only" id="emptyAddButton">添加设备</button>
+          </div>
+          <div id="noMatches" class="empty-state hidden">没有符合条件的打印机</div>
+        </section>
+        <aside class="fleet-sidebar local-only">
+          <article class="source-panel live-discovery-panel">
+            <div class="source-panel-head"><h3><svg aria-hidden="true"><use href="/static/lucide.svg#network"/></svg>局域网发现</h3><span class="source-state" id="discoveryCount">未扫描</span></div>
+            <button class="button button-primary source-action" id="connectMatched" hidden>接入匹配设备</button>
+            <p id="connectionSummary" role="status"></p>
+            <div class="live-device-list" id="liveDevices"></div>
+            <button class="button button-secondary source-action" id="scanSidebarButton"><svg aria-hidden="true"><use href="/static/lucide.svg#radar"/></svg>重新扫描</button>
+          </article>
+          <article class="source-panel studio-source-panel">
+            <div class="source-panel-head"><h3><svg aria-hidden="true"><use href="/static/lucide.svg#layers"/></svg>Bambu Studio</h3><span class="source-state" id="bambuStudioState">检查中</span></div>
+            <div class="source-metrics">
+              <div><strong id="studioSavedCount">—</strong><span>保存记录</span></div>
+              <div><strong id="studioRegisteredCount">—</strong><span>已接入</span></div>
+              <div><strong id="studioSavedOnlyCount">—</strong><span>仅保存</span></div>
+            </div>
+            <p>Studio 记录仅用于本机匹配。同步云设备需要<a href="#accounts">登录拓竹账号</a>。</p>
+            <details><summary>查看全部保存记录</summary><div id="studioFlags"></div><div id="studioDevices"></div>
+              <button class="text-button source-refresh" id="refreshSources"><svg aria-hidden="true"><use href="/static/lucide.svg#refresh-cw"/></svg>刷新来源</button>
+            </details>
+          </article>
+          <button class="quick-add-panel" id="addLocalApiButton"><svg aria-hidden="true"><use href="/static/lucide.svg#plus"/></svg>快造 U1、纵维立方 KX 或 API <svg aria-hidden="true"><use href="/static/lucide.svg#chevron-right"/></svg></button>
+        </aside>
+      </div>
+      <section class="notice-band"><svg aria-hidden="true"><use href="/static/lucide.svg#info"/></svg><p>设备握手成功后显示实时连接。拓竹云设备仅提供状态，本地控制需要 LAN 连接和兼容固件。</p>
+        <a href="https://github.com/Doridian/OpenBambuAPI/blob/main/cloud-x509-auth.md" target="_blank" rel="noreferrer">协议说明</a>
+      </section>
+    </section>
+
+    <section class="page view" id="libraryView">
+      <div class="page-heading">
+        <h1>3MF 工作台</h1>
+        <div class="heading-actions">
+          <input hidden type="file" id="projectInput" accept=".3mf,.stl">
+          <button class="button button-secondary local-only" id="recentButton"><svg aria-hidden="true"><use href="/static/lucide.svg#folder-open"/></svg>Studio 最近项目</button>
+          <button class="button button-primary" id="uploadButton"><svg aria-hidden="true"><use href="/static/lucide.svg#upload"/></svg>上传 3MF / STL</button>
+        </div>
+      </div>
+      <div id="libraryStatus" role="status"></div>
+      <div class="workspace-grid">
+        <aside class="file-shelf">
+          <div class="section-header"><h2>文件库 <span class="muted" id="fileCount">0</span></h2></div>
+          <label class="search-box"><svg aria-hidden="true"><use href="/static/lucide.svg#search"/></svg><input type="search" placeholder="搜索文件" id="fileSearch" aria-label="搜索文件"></label>
+          <div id="fileList"></div>
+        </aside>
+        <div id="projectSpace">
+          <div id="projectEditor"></div>
+          <div id="buildResult"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page view" id="historyView">
+      <div class="page-heading"><h1>任务历史</h1>
+        <button class="button button-primary" data-go="library"><svg aria-hidden="true"><use href="/static/lucide.svg#box"/></svg>打开工作台</button>
+      </div>
+      <div id="jobList"></div>
+    </section>
+
+    <section class="page view" id="accountsView">
+      <div class="page-heading"><div><h1>拓竹账号</h1><p>分别连接多个账号，同步账号下的设备。账号令牌保存在本机并使用 Windows DPAPI 加密。</p></div><button class="button button-primary" id="addAccountButton"><svg aria-hidden="true"><use href="/static/lucide.svg#plus"/></svg>连接账号</button></div>
+      <div class="account-intro"><svg aria-hidden="true"><use href="/static/lucide.svg#users"/></svg><div><strong>连接 Bambu Lab 账号</strong><p>支持邮箱/手机号、密码、邮箱/SMS 验证码和验证器验证码。拓竹云接口属于社区观察接口，可能随服务端策略变化。</p></div><div class="intro-meta"><svg aria-hidden="true"><use href="/static/lucide.svg#shield-check"/></svg><span>本机加密<br /><b>令牌不发往 VPS</b></span></div></div>
+      <div class="section-header account-section-header"><div><h2>已连接账号 <span class="muted" id="accountCount">0</span></h2><p>每个账号单独授权，可同步其名下设备</p></div><button class="text-button" id="syncAllButton">全部同步 <svg aria-hidden="true"><use href="/static/lucide.svg#refresh-cw"/></svg></button></div>
+      <div class="account-list" id="accountList"></div>
+      <div class="empty-state hidden" id="accountEmpty"><div class="empty-graphic"><svg aria-hidden="true"><use href="/static/lucide.svg#users"/></svg></div><h3>尚未连接拓竹账号</h3><p>连接账号后，可把账号下的打印机加入设备总览。需要验证时，在此页面输入验证码。</p><button class="button button-primary" id="emptyAccountButton">连接第一个账号</button></div>
+      <section class="notice-band warning-band"><svg aria-hidden="true"><use href="/static/lucide.svg#info"/></svg><div><strong>登录安全提示</strong><p>手机端登录信息需经过你的 HTTPS 服务器，建议在电脑端连接账号。实际打印控制需要对应打印机的 LAN 凭据与兼容固件。</p></div></section>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="modalBackdrop" role="presentation">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header"><div><div class="eyebrow" id="modalEyebrow">设备接入</div><h2 id="modalTitle">添加打印机</h2></div><button class="icon-button" id="closeModal" aria-label="关闭"><svg aria-hidden="true"><use href="/static/lucide.svg#x"/></svg></button></div>
+    <div class="modal-tabs" id="modalTabs"><button class="modal-tab active" data-tab="lan">拓竹 LAN</button><button class="modal-tab" data-tab="local-api">U1 / KX / API</button><button class="modal-tab" data-tab="account">拓竹账号</button></div>
+    <div class="modal-content">
+      <form id="lanForm" class="form-panel active">
+        <input type="hidden" name="candidate_id" />
+        <div class="form-hint"><span class="hint-dot"></span>局域网设备匹配到 Studio 记录时，本机会自动补全序列号。LAN 访问码在此电脑加密保存。</div>
+        <label>打印机 IP 地址<input name="host" required inputmode="decimal" placeholder="例如 192.168.0.80" /></label>
+        <label id="serialLabel">打印机序列号<input name="serial" required autocomplete="off" placeholder="扫描候选会自动从本机记录匹配；手动添加需填写" /></label>
+        <label>LAN 访问码<input name="access_code" required type="password" autocomplete="new-password" placeholder="打印机设置中的访问码" /></label>
+        <div class="two-col"><label>显示名称<input name="name" placeholder="例如 工作室 P1S" /></label><label>机型<input name="model" placeholder="例如 P1S" /></label></div>
+        <div class="form-note"><strong>说明</strong><span>状态通过 MQTT/TLS 连接验证。新固件若要求 X.509 签名，本版本将显示固件权限限制并阻止未签名控制。</span></div>
+        <div class="form-error" id="lanError"></div><div class="modal-actions"><button type="button" class="button button-secondary" id="cancelLan">取消</button><button type="submit" class="button button-primary">保存并连接</button></div>
+      </form>
+      <form id="localApiForm" class="form-panel">
+        <div class="form-hint" id="httpHelp">请填写本机可访问的局域网服务地址。</div>
+        <label>服务类型<select name="adapter" required><option value="u1">快造 Snapmaker U1（Moonraker）</option><option value="anycubic">纵维立方 Kobra X（KX）</option><option value="octoprint">OctoPrint REST API</option><option value="moonraker">Moonraker API</option></select></label>
+        <button class="button button-secondary" type="button" id="findKx" hidden>查找局域网内的 Kobra X</button>
+        <div id="kxResults" class="button-row" hidden></div>
+        <label>局域网地址<input name="base_url" required inputmode="url" placeholder="填写设备的 HTTP 地址及服务端口" /></label>
+        <label>显示名称<input name="name" placeholder="例如 Klipper 左侧机" /></label>
+        <label id="httpModel">机型或备注<input name="model" placeholder="例如 Voron 2.4" /></label>
+        <label>API Key（如已启用认证）<input name="api_key" type="password" autocomplete="new-password" /></label>
+        <div class="form-error" id="localApiError"></div><div class="modal-actions"><button type="button" class="button button-secondary" id="cancelLocalApi">取消</button><button type="submit" class="button button-primary">保存并连接</button></div>
+      </form>
+      <form id="linkBambuForm" class="form-panel">
+        <div class="form-hint"><span class="hint-dot"></span>将账号设备绑定到本机 LAN 连接。LAN 访问码会加密保存在此电脑。</div>
+        <input type="hidden" name="printer_id" />
+        <label>打印机 IP 地址<input name="host" required inputmode="decimal" placeholder="例如 192.168.0.80" /></label>
+        <label>LAN 访问码<input name="access_code" required type="password" autocomplete="new-password" /></label>
+        <div class="form-note"><strong>本地控制</strong><span>新固件可能要求 X.509 证书及签名命令。本版本只开放已验证的 MQTT 控制路径。</span></div>
+        <div class="form-error" id="linkBambuError"></div><div class="modal-actions"><button type="button" class="button button-secondary" id="cancelLinkBambu">取消</button><button type="submit" class="button button-primary">保存 LAN 连接</button></div>
+      </form>
+      <form id="cloudForm" class="form-panel">
+        <fieldset id="cloudCredentials">
+          <div class="region-line"><label>账号区域<select name="region" id="cloudRegion"><option value="China">中国大陆</option><option value="AsiaPacific">Asia Pacific</option><option value="Europe">欧洲</option><option value="NorthAmerica">北美</option><option value="Other">其他</option></select></label><div class="auth-note"><svg aria-hidden="true"><use href="/static/lucide.svg#shield-check"/></svg>多账号支持</div></div>
+          <label><span id="accountLabel">拓竹手机号或邮箱</span><input id="cloudAccount" name="email" required maxlength="200" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="11 位手机号（可带 +86）或邮箱" /></label>
+          <label>登录方式<select name="login_method" id="loginMethod"><option value="code">验证码登录</option><option value="password">密码登录</option></select></label>
+          <label id="passwordLabel" hidden>密码<input name="password" type="password" autocomplete="current-password" required disabled /></label>
+          <div class="form-note"><strong>账号授权</strong><span>手机端输入经 HTTPS 服务器转发。电脑不会保存密码或验证码，访问令牌在电脑上加密保存。</span></div>
+          <div class="form-error" role="alert" id="cloudError"></div><div class="modal-actions"><button type="button" class="button button-secondary" id="cancelCloud">取消</button><button type="submit" class="button button-primary" id="cloudSubmit">发送短信验证码</button></div>
+        </fieldset>
+        <fieldset id="cloudChallenge" class="challenge-panel" hidden disabled>
+          <div class="challenge-illustration" id="challengeGraphic"></div>
+          <h3 id="challengeTitle">验证账号</h3><p id="challengeMessage" role="status"></p>
+          <label><span id="codeLabel">验证码</span><input id="verificationCode" type="text" required inputmode="numeric" autocomplete="one-time-code" minlength="4" maxlength="20" aria-describedby="challengeMessage" placeholder="输入验证码" /></label>
+          <div class="form-error" role="alert" id="verifyError"></div><div class="modal-actions"><button type="button" class="button button-secondary" id="backToCredentials">返回登录</button><button type="submit" class="button button-primary" id="verifySubmit">验证并同步设备</button></div>
+        </fieldset>
+      </form>
+      <div id="scanPanel" class="scan-panel hidden"><div class="scan-orbit"><span></span><span></span><span></span><svg aria-hidden="true"><use href="/static/lucide.svg#radar"/></svg></div><h3>正在扫描局域网</h3><p>先尝试 Bambu SSDP 发现。若路由器隔离了组播，可通过 IP/子网 TCP 探测。</p><div class="scan-results" id="scanResults"></div><div class="form-error" id="scanError"></div><div class="modal-actions"><button class="button button-secondary" id="closeScan">关闭</button><button class="button button-primary" id="manualFromScan">手动添加 IP</button></div></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="toolpath" class="modal" aria-labelledby="pathTitle">
+  <div class="modal-header">
+    <div><h2 id="pathTitle">3D 打印进度</h2><p id="pathPrinter"></p></div>
+    <button class="icon-button" id="pathClose" aria-label="关闭进度预览"><svg aria-hidden="true"><use href="/static/lucide.svg#x"/></svg></button>
+  </div>
+  <div class="path-body">
+    <div id="pathTelemetry" class="path-info" hidden></div>
+    <div id="pathMessage" role="status"></div>
+    <section id="pathResult" hidden>
+      <div class="path-info"><strong id="pathStatus"></strong><span id="pathSource"></span></div>
+      <div id="pathViewport">
+        <div id="pathScene"></div>
+        <div class="path-tools">
+          <button class="mini-button" id="pathReset">复位视角</button>
+          <label><input type="checkbox" id="pathGhost">显示上方层</label>
+        </div>
+        <div id="pathLegend"></div>
+      </div>
+      <div class="path-row">
+        <strong id="pathCaption"></strong>
+        <button id="pathFollow" class="button button-secondary" aria-pressed="false">跟随设备</button>
+      </div>
+      <input id="pathSlider" type="range" min="1" step="1" aria-label="浏览切片层">
+      <p id="pathOrigin"></p>
+      <p id="pathNote"></p>
+      <small>拖动旋转，滚轮或双指缩放。高亮整层是切片轨迹，层内进度未知。</small>
+    </section>
+    <details id="pathFiles">
+      <summary>关联其他切片</summary>
+      <p>请选择与当前任务一致的 G-code 或已切片的 3MF。仅用于本次预览，不向打印机发送文件。</p>
+      <div class="path-choices">
+        <label>文件库<select id="pathLibrary"><option value="">请选择切片文件</option></select></label>
+        <label>盘号（可选）<input id="pathPlate" type="number" min="1" step="1" placeholder="自动" inputmode="numeric"></label>
+      </div>
+      <div class="path-actions">
+        <button id="pathFetch" class="button button-secondary">读取当前任务</button>
+        <input id="pathInput" type="file" hidden accept=".gcode,.3mf">
+        <button id="pathUpload" class="button button-secondary">上传切片</button>
+        <button id="pathRetry" class="button button-secondary" hidden>按盘号重试</button>
+        <button id="pathSelect" class="button button-primary" disabled>使用库中文件</button>
+      </div>
+      <p id="pathWarning" role="alert"></p>
+    </details>
+  </div>
+</dialog>
+<dialog id="libraryDialog" aria-labelledby="libraryDialogTitle" class="modal"></dialog>
+<div class="toast-region" id="toastRegion" aria-live="polite"></div>
+<script src="/static/bed.js" defer></script>
+<script src="/static/app.js" defer></script>
+<script src="/static/parts.js" defer></script>
+<script src="/static/library.js" defer></script>
+<script src="/static/storage.js" defer></script>
+</body>
+</html>
